@@ -39,6 +39,11 @@ jobs:
             --create-namespace \
             -f grafana/values.yaml
 
+      - name: Show Grafana status
+        run: |
+          kubectl get pods -n cqrs-lab
+          kubectl logs -n cqrs-lab -l app.kubernetes.io/name=grafana --tail=50
+
       - name: Verify
         run: |
           kubectl get pods -n cqrs-lab
