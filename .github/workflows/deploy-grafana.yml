@@ -1,0 +1,46 @@
+name: Deploy Grafana
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, X64, grafana]
+
+    steps:
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Get AKS Credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ secrets.AKS_RESOURCE_GROUP }} \
+            --name ${{ secrets.AKS_CLUSTER_NAME }} \
+            --overwrite-existing
+
+      - name: Create Namespace
+        run: |
+          kubectl apply -f grafana/namespace.yaml
+
+      - name: Add Grafana Repo
+        run: |
+          helm repo add grafana https://grafana.github.io/helm-charts
+          helm repo update
+
+      - name: Inject Password
+        run: |
+          sed -i "s/CHANGE_ME/${{ secrets.GRAFANA_ADMIN_PASSWORD }}/g" grafana/values.yaml
+
+      - name: Deploy Grafana
+        run: |
+          helm upgrade --install grafana grafana/grafana \
+            --namespace cqrs-lab \
+            -f grafana/values.yaml
