@@ -20,6 +20,9 @@ resources:
     cpu: 200m
     memory: 256Mi
 
+plugins:
+  - yesoreyeram-infinity-datasource
+
 grafana.ini:
   dataproxy:
     timeout: 30
