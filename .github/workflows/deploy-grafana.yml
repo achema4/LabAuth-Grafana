@@ -34,9 +34,12 @@ jobs:
       - name: Deploy Grafana
         run: |
           helm upgrade --install grafana grafana/grafana \
-            --namespace cqrs-lab \
-            --create-namespace \
-            -f grafana/values.yaml
+          --namespace cqrs-lab \
+          --create-namespace \
+          -f grafana/values.yaml \
+          --wait \
+          --wait-for-jobs \
+          --timeout 10m
 
       - name: Show Grafana status
         run: |
